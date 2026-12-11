@@ -10,7 +10,26 @@
   const ICON_SOUND = '<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 6h3l4-3v10L5 10H2z"/><path d="M11 5.5a3.5 3.5 0 0 1 0 5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
   const ICON_MUTED = '<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 6h3l4-3v10L5 10H2z"/><path d="M11 6l4 4M15 6l-4 4" stroke="currentColor" stroke-width="1.4"/></svg>';
 
-  let state = null; // { slot, videoId, mirror, orig, origSrc, timer, els }
+  let state = null; // { slot, videoId, mirror, orig, origSrc, timer, els, resizeObs }
+
+  // Width the user dragged the signature video to (CSS resize writes it to
+  // the inline style). Kept in this site's localStorage like the boot cache.
+  const WIDTH_KEY = 'to-sig-width';
+
+  function loadWidth() {
+    try {
+      const w = parseInt(localStorage.getItem(WIDTH_KEY), 10);
+      return Number.isFinite(w) && w >= 160 && w <= 1600 ? w : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function saveWidth(px) {
+    try {
+      localStorage.setItem(WIDTH_KEY, String(px));
+    } catch (_) {}
+  }
 
   function fmt(sec) {
     if (!Number.isFinite(sec) || sec < 0) return '0:00';
@@ -33,6 +52,7 @@
   function detach() {
     if (!state) return;
     clearInterval(state.timer);
+    state.resizeObs?.disconnect();
     if (state.mirror) state.mirror.srcObject = null;
     state = null;
   }
@@ -121,6 +141,17 @@
     `;
     controls.addEventListener('click', onControlClick);
 
+    const savedWidth = loadWidth();
+    if (savedWidth) slot.style.width = `${savedWidth}px`;
+    slot.title = '拖曳右下角可調整大小';
+    // Only an inline width set by dragging is saved; max-width clamping on a
+    // narrow pane doesn't touch style.width, so it never shrinks the saved size.
+    const resizeObs = new ResizeObserver(() => {
+      const px = parseInt(slot.style.width, 10);
+      if (Number.isFinite(px) && px !== loadWidth()) saveWidth(px);
+    });
+    resizeObs.observe(slot);
+
     state = {
       slot,
       videoId: slot.dataset.videoId,
@@ -128,6 +159,7 @@
       orig: null,
       origSrc: '',
       timer: setInterval(tick, 500),
+      resizeObs,
       els: {
         play: controls.querySelector('[data-sig="play"]'),
         mute: controls.querySelector('[data-sig="mute"]'),
