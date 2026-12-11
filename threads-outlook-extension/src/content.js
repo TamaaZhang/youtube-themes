@@ -94,7 +94,7 @@
     const targetTitle = currentTabTitle();
     if (document.title !== targetTitle) {
       if (!originalTitle || originalTitle === targetTitle) {
-        originalTitle = 'Threads';
+        originalTitle = 'YouTube';
       }
       document.title = targetTitle;
     }

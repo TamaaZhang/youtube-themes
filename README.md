@@ -1,9 +1,42 @@
-# Threads Themes
+# YouTube Themes
 
-這是一個 Chrome / Edge 擴充套件（Manifest V3），可以把 Threads 換成郵件信箱的外觀。提供兩種主題：**新版 Outlook（深色）** 和 **Gmail（淺色）**，另外還有圖片模糊、老闆鍵（`Esc`）、分頁偽裝等功能。功能說明請看 [threads-outlook-extension/README.md](threads-outlook-extension/README.md)。
+這是一個 Chrome / Edge 擴充套件（Manifest V3），可以把 YouTube 首頁推薦換成郵件信箱的外觀：每部影片是一封郵件，內文只有標題與說明文字，影片畫面縮小放在信件的簽名檔裡播放。提供兩種主題：**新版 Outlook（深色）** 和 **Gmail（淺色）**，另外還有畫面模糊、老闆鍵（`Esc`，同時暫停影片）、分頁偽裝等功能。
 
-- 下載：[最新版本](https://github.com/letaidowaht/threads-themes/releases/latest)
-- 安裝頁：GitHub Pages（由 `pages.yml` 部署）
+> 由 [letaidowaht/threads-themes](https://github.com/letaidowaht/threads-themes) 改寫，原本是 Threads 版。
+
+## 如何使用
+
+### 安裝
+
+1. 下載 [目前版本（`feat/youtube` 分支 zip）](https://github.com/TamaaZhang/youtube-themes/archive/refs/heads/feat/youtube.zip)。這個 repo 是私人的，下載前要先登入 GitHub。
+2. 解壓縮到一個不會被刪掉的資料夾，例如 `文件\youtube-themes`。
+3. 在網址列打開 `chrome://extensions`（Edge 是 `edge://extensions`），打開「開發人員模式」。
+4. 按「載入未封裝項目」，選解壓縮後裡面的 `threads-outlook-extension` 資料夾（直接有 `manifest.json` 的那一層）。
+5. 打開 https://www.youtube.com 。要**登入 YouTube**，而且帳號要有觀看紀錄，首頁才會有影片；沒登入時收件匣會是空的。
+
+更新時，下載新版覆蓋同一個資料夾，到擴充功能頁按「重新載入」（圓形箭頭），再重新整理 YouTube 分頁。
+
+### 使用
+
+- **看影片**：點一封郵件就會開始播放。內文只有標題、觀看次數與說明文字，影片畫面在信件最下面的簽名檔。
+- **解除模糊**：影片預設模糊，點一下影片或按 `Space` 就清楚；滑鼠移上去可以先偷看。
+- **調整大小**：拖曳影片控制列右下角的小拉把，往右放大、往左縮小，大小會記住。
+- **控制播放**：簽名檔下方有播放／暫停、進度條（點一下可跳轉）和靜音。
+- **老闆鍵**：按 `Esc` 立刻切到假的工作郵件畫面，同時暫停影片；再按一次 `Esc` 回來。
+- **切換主題與設定**：點工具列上的擴充套件圖示，可以切換 Outlook／Gmail 主題、開關模糊、自訂分頁標題。
+
+| 快捷鍵 | 功能 |
+| --- | --- |
+| `Esc` | 老闆鍵（切到工作郵件並暫停影片） |
+| `↑` / `↓`（或 `k` / `j`） | 上一封／下一封郵件（會切換影片） |
+| `Space` | 解除或恢復影片模糊 |
+| `Alt + Shift + O` | 整個偽裝模式開／關 |
+
+更多功能細節請看 [threads-outlook-extension/README.md](threads-outlook-extension/README.md)。
+
+---
+
+以下是開發與協作說明。
 
 ## 文件
 
@@ -52,15 +85,17 @@ npm run build   # 輸出 dist/threads-themes-v<版本>.zip、dist/threads-themes
 |---|---|
 | `src/boot.js` | `document_start` 執行。**只能做同步的事**：從 `localStorage` 讀快取，然後幫 `<html>` 加上 class。不能等 `chrome.storage` |
 | `src/content.js` | 設定、啟用與停用、分頁偽裝、MutationObserver、同步 boot 快取 |
-| `src/threads-parser.js` | 從 Threads 的 DOM 抓資料，只回傳純資料 |
+| `src/youtube-parser.js` | 從 YouTube 的 DOM 抓首頁推薦與觀看頁資料，只回傳純資料 |
+| `src/yt-player.js` | 用 `captureStream()` 把 YouTube 播放中的影片鏡像到簽名檔，並提供播放／進度／靜音控制 |
+| `src/trusted-html.js` | YouTube 強制 Trusted Types，讓本擴充套件（content script 的獨立世界）能設定 `innerHTML` |
 | `src/outlook-ui.js` | 渲染整個 UI（兩種主題共用同一份 DOM） |
 | `src/outlook.css` / `src/theme-gmail.css` | Outlook 樣式，以及 Gmail 的覆寫樣式 |
 
-- **防止閃爍**：隱藏 Threads 的規則必須掛在 `html.to-outlook-boot` 或 `html.to-outlook-active` 上。不能有任何一個畫面露出原本的 Threads 頁面。
+- **防止閃爍**：隱藏 YouTube 的規則必須掛在 `html.to-outlook-boot` 或 `html.to-outlook-active` 上。不能有任何一個畫面露出原本的 YouTube 頁面。
 - **渲染**：列表、資料夾這類會頻繁更新的區塊，用 `setHtml()`（內容沒變就跳過）或 `patchKeyedChildren()`（逐列更新），不要直接整塊重寫 `innerHTML`。每一列都要有穩定的 key（例如 `p:<postId>`）。
-- **安全**：從 Threads 抓到的文字，插入 HTML 之前一律先經過 `escapeHtml()`。
+- **安全**：從 YouTube 抓到的文字，插入 HTML 之前一律先經過 `escapeHtml()`。
 - **主題**：Gmail 的樣式只寫在 `theme-gmail.css`，而且要用 `html.to-theme-gmail` 限定範圍。只屬於某個主題的元素，用 `.to-gm-only` 或 `.to-ol-only` 標記。
-- **Parser**：Threads 的 class 名稱常常變，請改用結構特徵判斷，例如 `[data-pressable-container]` 和 `/@user/post/ID` 連結。動態牆上的貼文一定有 `postHref`；右側欄（趨勢、追蹤建議）不能混進貼文列表。
+- **Parser**：YouTube 的 class 名稱常常變，請改用結構特徵判斷，例如 `ytd-rich-item-renderer`、`/watch?v=ID` 連結與 `ytd-watch-flexy[video-id]`。Shorts 與廣告不列入郵件。
 - **新增設定**時，要同時更新三份 `DEFAULT_SETTINGS`（`background.js`、`content.js`、`popup/popup.js`）和 popup 的 UI。如果 `boot.js` 需要用到這個設定，也要寫進 `syncBootCache()`。
 - 新增檔案時，記得加進 `manifest.json`（`npm run check` 會檢查參照的檔案是否存在）。
 - UI 文字使用繁體中文。
@@ -69,11 +104,11 @@ npm run build   # 輸出 dist/threads-themes-v<版本>.zip、dist/threads-themes
 
 目前沒有自動化的 UI 測試，所以 PR 描述裡請寫上你在 Chrome 實際測過哪些項目：
 
-- [ ] 重新載入擴充套件，再重新整理 Threads，畫面不會閃出原本的頁面
+- [ ] 重新載入擴充套件，再重新整理 YouTube，畫面不會閃出原本的頁面
 - [ ] 捲到列表底部載入更多，新郵件接在後面，列表不會跳動
 - [ ] 切換 Outlook 和 Gmail 主題，分頁標題與圖示會跟著改變
-- [ ] `Esc` 老闆鍵、開啟貼文、展開回覆串都正常
-- [ ] 關閉擴充套件之後，Threads 完全恢復原狀
+- [ ] `Esc` 老闆鍵會暫停影片；點郵件會切換影片，切換時不會閃出 YouTube 原頁面；簽名檔影片可拖曳縮放
+- [ ] 關閉擴充套件之後，YouTube 完全恢復原狀
 
 ## 分支與發佈流程
 

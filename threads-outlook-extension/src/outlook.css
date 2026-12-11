@@ -26,6 +26,26 @@ html.to-outlook-active body > :not(#to-outlook-root) {
   user-select: none !important;
 }
 
+/* YouTube switches videos with document.startViewTransition() and names the
+   player / metadata / sidebar (view-transition-name). Named snapshots are
+   painted in the top layer without the opacity above, so the real page would
+   flash over the mailbox. Unname them and skip the animation. */
+html.to-outlook-boot body > :not(#to-outlook-root),
+html.to-outlook-boot body > :not(#to-outlook-root) *,
+html.to-outlook-active body > :not(#to-outlook-root),
+html.to-outlook-active body > :not(#to-outlook-root) * {
+  view-transition-name: none !important;
+}
+
+html.to-outlook-boot::view-transition-group(*),
+html.to-outlook-boot::view-transition-old(*),
+html.to-outlook-boot::view-transition-new(*),
+html.to-outlook-active::view-transition-group(*),
+html.to-outlook-active::view-transition-old(*),
+html.to-outlook-active::view-transition-new(*) {
+  animation: none !important;
+}
+
 /* Full-screen cover under #to-outlook-root (also hides Threads' body background). */
 html.to-outlook-boot::before,
 html.to-outlook-active::before {
@@ -1663,4 +1683,116 @@ html.to-outlook-active::before {
   .to-list-pane {
     width: 285px;
   }
+}
+
+/* YouTube video shown small inside the mail signature (both themes). */
+.to-email-signature {
+  margin-top: 28px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--to-text-secondary);
+}
+
+.to-sig-name {
+  font-weight: 600;
+  color: var(--to-text-primary);
+}
+
+.to-sig-sub {
+  color: var(--to-text-muted);
+}
+
+.to-sig-player {
+  margin-top: 10px;
+  width: 240px;
+  min-width: 160px;
+  max-width: 100%;
+  /* Drag the bottom-right corner to resize; height follows the 16:9 screen. */
+  resize: horizontal;
+  overflow: hidden;
+}
+
+.to-sig-screen.to-media-item {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  max-width: none;
+  max-height: none;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #000;
+  border: 1px solid var(--to-border);
+}
+
+.to-sig-screen video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: contain;
+}
+
+.to-sig-placeholder {
+  display: none;
+  position: absolute;
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+  font-size: 11.5px;
+  color: #9aa3ad;
+}
+
+.to-sig-unsupported .to-sig-placeholder,
+.to-sig-waiting .to-sig-placeholder {
+  display: flex;
+}
+
+.to-sig-waiting .to-sig-screen video {
+  visibility: hidden;
+}
+
+.to-sig-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  padding-right: 14px; /* keep the mute button clear of the resize grip */
+  color: var(--to-text-muted);
+}
+
+#to-outlook-root .to-sig-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 3px;
+  color: var(--to-text-secondary);
+}
+
+#to-outlook-root .to-sig-btn:hover,
+#to-outlook-root .to-sig-btn:focus-visible {
+  background: var(--to-bg-hover);
+}
+
+.to-sig-progress {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--to-border-light);
+  cursor: pointer;
+  position: relative;
+}
+
+.to-sig-progress-fill {
+  height: 100%;
+  width: 0;
+  border-radius: 2px;
+  background: var(--to-accent);
+}
+
+.to-sig-time {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
