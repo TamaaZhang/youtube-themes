@@ -372,6 +372,7 @@
         const replies = post ? (this.repliesByPostId.get(post.id) || []) : [];
         const hasAnyVisual = post && (
           post.hasMedia ||
+          Boolean(post.videoId) ||
           (post.linkCards || []).some((c) => Boolean(c.thumb)) ||
           replies.some((r) => r.hasMedia || (r.linkCards || []).some((c) => Boolean(c.thumb)))
         );

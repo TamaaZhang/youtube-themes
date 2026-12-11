@@ -2,10 +2,41 @@
 
 這是一個 Chrome / Edge 擴充套件（Manifest V3），可以把 YouTube 首頁推薦換成郵件信箱的外觀：每部影片是一封郵件，內文只有標題與說明文字，影片畫面縮小放在信件的簽名檔裡播放。提供兩種主題：**新版 Outlook（深色）** 和 **Gmail（淺色）**，另外還有畫面模糊、老闆鍵（`Esc`，同時暫停影片）、分頁偽裝等功能。
 
-> 由 [letaidowaht/threads-themes](https://github.com/letaidowaht/threads-themes) 改寫，原本是 Threads 版。首頁推薦需要登入 YouTube 並有觀看紀錄才會出現影片。功能說明請看 [threads-outlook-extension/README.md](threads-outlook-extension/README.md)。
+> 由 [letaidowaht/threads-themes](https://github.com/letaidowaht/threads-themes) 改寫，原本是 Threads 版。
 
-- 下載：[最新版本](https://github.com/letaidowaht/threads-themes/releases/latest)
-- 安裝頁：GitHub Pages（由 `pages.yml` 部署）
+## 如何使用
+
+### 安裝
+
+1. 下載 [目前版本（`feat/youtube` 分支 zip）](https://github.com/TamaaZhang/youtube-themes/archive/refs/heads/feat/youtube.zip)。這個 repo 是私人的，下載前要先登入 GitHub。
+2. 解壓縮到一個不會被刪掉的資料夾，例如 `文件\youtube-themes`。
+3. 在網址列打開 `chrome://extensions`（Edge 是 `edge://extensions`），打開「開發人員模式」。
+4. 按「載入未封裝項目」，選解壓縮後裡面的 `threads-outlook-extension` 資料夾（直接有 `manifest.json` 的那一層）。
+5. 打開 https://www.youtube.com 。要**登入 YouTube**，而且帳號要有觀看紀錄，首頁才會有影片；沒登入時收件匣會是空的。
+
+更新時，下載新版覆蓋同一個資料夾，到擴充功能頁按「重新載入」（圓形箭頭），再重新整理 YouTube 分頁。
+
+### 使用
+
+- **看影片**：點一封郵件就會開始播放。內文只有標題、觀看次數與說明文字，影片畫面在信件最下面的簽名檔。
+- **解除模糊**：影片預設模糊，點一下影片或按 `Space` 就清楚；滑鼠移上去可以先偷看。
+- **調整大小**：拖曳影片控制列右下角的小拉把，往右放大、往左縮小，大小會記住。
+- **控制播放**：簽名檔下方有播放／暫停、進度條（點一下可跳轉）和靜音。
+- **老闆鍵**：按 `Esc` 立刻切到假的工作郵件畫面，同時暫停影片；再按一次 `Esc` 回來。
+- **切換主題與設定**：點工具列上的擴充套件圖示，可以切換 Outlook／Gmail 主題、開關模糊、自訂分頁標題。
+
+| 快捷鍵 | 功能 |
+| --- | --- |
+| `Esc` | 老闆鍵（切到工作郵件並暫停影片） |
+| `↑` / `↓`（或 `k` / `j`） | 上一封／下一封郵件（會切換影片） |
+| `Space` | 解除或恢復影片模糊 |
+| `Alt + Shift + O` | 整個偽裝模式開／關 |
+
+更多功能細節請看 [threads-outlook-extension/README.md](threads-outlook-extension/README.md)。
+
+---
+
+以下是開發與協作說明。
 
 ## 文件
 
@@ -73,10 +104,10 @@ npm run build   # 輸出 dist/threads-themes-v<版本>.zip、dist/threads-themes
 
 目前沒有自動化的 UI 測試，所以 PR 描述裡請寫上你在 Chrome 實際測過哪些項目：
 
-- [ ] 重新載入擴充套件，再重新整理 Threads，畫面不會閃出原本的頁面
+- [ ] 重新載入擴充套件，再重新整理 YouTube，畫面不會閃出原本的頁面
 - [ ] 捲到列表底部載入更多，新郵件接在後面，列表不會跳動
 - [ ] 切換 Outlook 和 Gmail 主題，分頁標題與圖示會跟著改變
-- [ ] `Esc` 老闆鍵、開啟貼文、展開回覆串都正常
+- [ ] `Esc` 老闆鍵會暫停影片；點郵件會切換影片，切換時不會閃出 YouTube 原頁面；簽名檔影片可拖曳縮放
 - [ ] 關閉擴充套件之後，YouTube 完全恢復原狀
 
 ## 分支與發佈流程
