@@ -1,4 +1,4 @@
-# Threads Outlook Mode
+# YouTube Outlook Mode
 
 將 [Threads](https://www.threads.com/) 介面即時偽裝為 **新版 Outlook 深色模式** 的 Chrome / Edge 擴充套件（Manifest V3），靈感來自 WorkMode，所有處理皆於本機瀏覽器執行，不傳送任何資料至第三方。
 
@@ -28,7 +28,7 @@
 1. 開啟瀏覽器並前往 `chrome://extensions/`（Edge 請前往 `edge://extensions/`）。
 2. 開啟右上角的 **「開發人員模式」**。
 3. 點擊左上角 **「載入未封裝項目」**，選擇本資料夾 `threads-outlook-extension`。
-4. 開啟或重新整理 `https://www.threads.com/` 即可自動套用 Outlook 介面。
+4. 開啟或重新整理 `https://www.youtube.com/` 即可自動套用 Outlook 介面。點一封郵件會開啟該影片，畫面在簽名檔播放。
 
 ## 快捷鍵
 

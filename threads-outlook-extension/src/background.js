@@ -24,10 +24,7 @@ chrome.commands.onCommand.addListener(async (command) => {
 
   const tabs = await chrome.tabs.query({
     url: [
-      'https://www.threads.com/*',
-      'https://threads.com/*',
-      'https://www.threads.net/*',
-      'https://threads.net/*'
+      'https://www.youtube.com/*'
     ]
   });
   for (const tab of tabs) {

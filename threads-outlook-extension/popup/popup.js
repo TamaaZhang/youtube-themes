@@ -13,22 +13,19 @@ const DEFAULT_SETTINGS = {
 const BOOL_KEYS = ['enabled', 'blurMedia', 'hoverPeek', 'externalPrefix', 'disguiseTab'];
 const TEXT_KEYS = ['accountEmail', 'recipientName', 'tabTitle'];
 
-async function getActiveThreadsTab() {
+async function getActiveYouTubeTab() {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   if (!tab?.url) return null;
-  if (/^https:\/\/(www\.)?threads\.(com|net)\//i.test(tab.url)) {
+  if (/^https:\/\/www\.youtube\.com\//i.test(tab.url)) {
     return tab;
   }
   return null;
 }
 
-async function notifyThreadsTabs(patch) {
+async function notifyYouTubeTabs(patch) {
   const tabs = await chrome.tabs.query({
     url: [
-      'https://www.threads.com/*',
-      'https://threads.com/*',
-      'https://www.threads.net/*',
-      'https://threads.net/*'
+      'https://www.youtube.com/*'
     ]
   });
   for (const t of tabs) {
@@ -49,7 +46,7 @@ async function initPopup() {
     el.addEventListener('change', async () => {
       const patch = { [k]: el.checked };
       await chrome.storage.sync.set(patch);
-      await notifyThreadsTabs(patch);
+      await notifyYouTubeTabs(patch);
     });
   }
 
@@ -59,7 +56,7 @@ async function initPopup() {
     themeEl.addEventListener('change', async () => {
       const patch = { theme: themeEl.value };
       await chrome.storage.sync.set(patch);
-      await notifyThreadsTabs(patch);
+      await notifyYouTubeTabs(patch);
     });
   }
 
@@ -74,32 +71,32 @@ async function initPopup() {
         const val = el.value.trim() || DEFAULT_SETTINGS[k];
         const patch = { [k]: val };
         await chrome.storage.sync.set(patch);
-        await notifyThreadsTabs(patch);
+        await notifyYouTubeTabs(patch);
       }, 250);
     });
   }
 
   const statusEl = document.getElementById('status-text');
   const bossBtn = document.getElementById('btn-boss');
-  const activeTab = await getActiveThreadsTab();
+  const activeTab = await getActiveYouTubeTab();
 
   if (activeTab?.id) {
     try {
       const res = await chrome.tabs.sendMessage(activeTab.id, { type: 'GET_STATUS' });
       statusEl.textContent = res?.enabled
         ? `運作中 · 已同步 ${res.postCount || 0} 則貼文`
-        : '目前為原版 Threads 介面';
+        : '目前為原版 YouTube 介面';
     } catch (_) {
-      statusEl.textContent = '請重新整理 Threads 分頁以啟用';
+      statusEl.textContent = '請重新整理 YouTube 分頁以啟用';
     }
   } else {
-    statusEl.textContent = '請前往 threads.com 分頁使用';
+    statusEl.textContent = '請前往 youtube.com 分頁使用';
   }
 
   bossBtn.addEventListener('click', async () => {
-    const tab = await getActiveThreadsTab();
+    const tab = await getActiveYouTubeTab();
     if (!tab?.id) {
-      statusEl.textContent = '目前分頁不是 Threads';
+      statusEl.textContent = '目前分頁不是 YouTube';
       return;
     }
     try {
@@ -107,7 +104,7 @@ async function initPopup() {
       statusEl.textContent = res?.bossMode ? '🛡️ 老闆鍵已啟用' : '已返回郵件同步檢視';
       document.getElementById('opt-enabled').checked = true;
     } catch (_) {
-      statusEl.textContent = '請重新整理 Threads 分頁';
+      statusEl.textContent = '請重新整理 YouTube 分頁';
     }
   });
 }

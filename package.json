@@ -1,12 +1,12 @@
 {
-  "name": "threads-themes",
+  "name": "youtube-themes",
   "version": "1.1.0",
   "private": true,
-  "description": "Chrome / Edge extension that re-skins Threads as an Outlook (dark) or Gmail (light) mailbox.",
+  "description": "Chrome / Edge extension that re-skins the YouTube home feed as an Outlook (dark) or Gmail (light) mailbox.",
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "https://github.com/letaidowaht/threads-themes.git"
+    "url": "https://github.com/TamaaZhang/youtube-themes.git"
   },
   "engines": {
     "node": ">=22.2"

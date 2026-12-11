@@ -1,6 +1,8 @@
-# Threads Themes
+# YouTube Themes
 
-這是一個 Chrome / Edge 擴充套件（Manifest V3），可以把 Threads 換成郵件信箱的外觀。提供兩種主題：**新版 Outlook（深色）** 和 **Gmail（淺色）**，另外還有圖片模糊、老闆鍵（`Esc`）、分頁偽裝等功能。功能說明請看 [threads-outlook-extension/README.md](threads-outlook-extension/README.md)。
+這是一個 Chrome / Edge 擴充套件（Manifest V3），可以把 YouTube 首頁推薦換成郵件信箱的外觀：每部影片是一封郵件，內文只有標題與說明文字，影片畫面縮小放在信件的簽名檔裡播放。提供兩種主題：**新版 Outlook（深色）** 和 **Gmail（淺色）**，另外還有畫面模糊、老闆鍵（`Esc`，同時暫停影片）、分頁偽裝等功能。
+
+> 由 [letaidowaht/threads-themes](https://github.com/letaidowaht/threads-themes) 改寫，原本是 Threads 版。首頁推薦需要登入 YouTube 並有觀看紀錄才會出現影片。功能說明請看 [threads-outlook-extension/README.md](threads-outlook-extension/README.md)。
 
 - 下載：[最新版本](https://github.com/letaidowaht/threads-themes/releases/latest)
 - 安裝頁：GitHub Pages（由 `pages.yml` 部署）
@@ -52,15 +54,17 @@ npm run build   # 輸出 dist/threads-themes-v<版本>.zip、dist/threads-themes
 |---|---|
 | `src/boot.js` | `document_start` 執行。**只能做同步的事**：從 `localStorage` 讀快取，然後幫 `<html>` 加上 class。不能等 `chrome.storage` |
 | `src/content.js` | 設定、啟用與停用、分頁偽裝、MutationObserver、同步 boot 快取 |
-| `src/threads-parser.js` | 從 Threads 的 DOM 抓資料，只回傳純資料 |
+| `src/youtube-parser.js` | 從 YouTube 的 DOM 抓首頁推薦與觀看頁資料，只回傳純資料 |
+| `src/yt-player.js` | 用 `captureStream()` 把 YouTube 播放中的影片鏡像到簽名檔，並提供播放／進度／靜音控制 |
+| `src/trusted-html.js` | YouTube 強制 Trusted Types，讓本擴充套件（content script 的獨立世界）能設定 `innerHTML` |
 | `src/outlook-ui.js` | 渲染整個 UI（兩種主題共用同一份 DOM） |
 | `src/outlook.css` / `src/theme-gmail.css` | Outlook 樣式，以及 Gmail 的覆寫樣式 |
 
-- **防止閃爍**：隱藏 Threads 的規則必須掛在 `html.to-outlook-boot` 或 `html.to-outlook-active` 上。不能有任何一個畫面露出原本的 Threads 頁面。
+- **防止閃爍**：隱藏 YouTube 的規則必須掛在 `html.to-outlook-boot` 或 `html.to-outlook-active` 上。不能有任何一個畫面露出原本的 YouTube 頁面。
 - **渲染**：列表、資料夾這類會頻繁更新的區塊，用 `setHtml()`（內容沒變就跳過）或 `patchKeyedChildren()`（逐列更新），不要直接整塊重寫 `innerHTML`。每一列都要有穩定的 key（例如 `p:<postId>`）。
-- **安全**：從 Threads 抓到的文字，插入 HTML 之前一律先經過 `escapeHtml()`。
+- **安全**：從 YouTube 抓到的文字，插入 HTML 之前一律先經過 `escapeHtml()`。
 - **主題**：Gmail 的樣式只寫在 `theme-gmail.css`，而且要用 `html.to-theme-gmail` 限定範圍。只屬於某個主題的元素，用 `.to-gm-only` 或 `.to-ol-only` 標記。
-- **Parser**：Threads 的 class 名稱常常變，請改用結構特徵判斷，例如 `[data-pressable-container]` 和 `/@user/post/ID` 連結。動態牆上的貼文一定有 `postHref`；右側欄（趨勢、追蹤建議）不能混進貼文列表。
+- **Parser**：YouTube 的 class 名稱常常變，請改用結構特徵判斷，例如 `ytd-rich-item-renderer`、`/watch?v=ID` 連結與 `ytd-watch-flexy[video-id]`。Shorts 與廣告不列入郵件。
 - **新增設定**時，要同時更新三份 `DEFAULT_SETTINGS`（`background.js`、`content.js`、`popup/popup.js`）和 popup 的 UI。如果 `boot.js` 需要用到這個設定，也要寫進 `syncBootCache()`。
 - 新增檔案時，記得加進 `manifest.json`（`npm run check` 會檢查參照的檔案是否存在）。
 - UI 文字使用繁體中文。
@@ -73,7 +77,7 @@ npm run build   # 輸出 dist/threads-themes-v<版本>.zip、dist/threads-themes
 - [ ] 捲到列表底部載入更多，新郵件接在後面，列表不會跳動
 - [ ] 切換 Outlook 和 Gmail 主題，分頁標題與圖示會跟著改變
 - [ ] `Esc` 老闆鍵、開啟貼文、展開回覆串都正常
-- [ ] 關閉擴充套件之後，Threads 完全恢復原狀
+- [ ] 關閉擴充套件之後，YouTube 完全恢復原狀
 
 ## 分支與發佈流程
 

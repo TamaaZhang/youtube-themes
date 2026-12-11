@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Threads Outlook Mode",
+  "name": "YouTube Outlook Mode",
   "version": "1.1.0",
-  "description": "將 Threads 介面偽裝成新版 Outlook 深色模式，支援圖片模糊隱私橫幅、一鍵老闆鍵 (Esc)、回覆串展開與快速開關。",
+  "description": "將 YouTube 首頁推薦偽裝成 Outlook / Gmail 信箱：影片以郵件呈現、畫面縮在簽名檔，支援模糊、老闆鍵 (Esc) 與快速開關。",
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
@@ -10,7 +10,7 @@
   },
   "action": {
     "default_popup": "popup/popup.html",
-    "default_title": "Threads Outlook Mode",
+    "default_title": "YouTube Outlook Mode",
     "default_icon": {
       "16": "icons/icon16.png",
       "48": "icons/icon48.png",
@@ -21,10 +21,7 @@
     "storage"
   ],
   "host_permissions": [
-    "https://www.threads.com/*",
-    "https://threads.com/*",
-    "https://www.threads.net/*",
-    "https://threads.net/*"
+    "https://www.youtube.com/*"
   ],
   "background": {
     "service_worker": "src/background.js"
@@ -32,10 +29,7 @@
   "content_scripts": [
     {
       "matches": [
-        "https://www.threads.com/*",
-        "https://threads.com/*",
-        "https://www.threads.net/*",
-        "https://threads.net/*"
+        "https://www.youtube.com/*"
       ],
       "css": [
         "src/outlook.css",
@@ -48,14 +42,13 @@
     },
     {
       "matches": [
-        "https://www.threads.com/*",
-        "https://threads.com/*",
-        "https://www.threads.net/*",
-        "https://threads.net/*"
+        "https://www.youtube.com/*"
       ],
       "js": [
+        "src/trusted-html.js",
         "src/fake-emails.js",
-        "src/threads-parser.js",
+        "src/youtube-parser.js",
+        "src/yt-player.js",
         "src/outlook-ui.js",
         "src/content.js"
       ],
@@ -67,7 +60,7 @@
       "suggested_key": {
         "default": "Alt+Shift+O"
       },
-      "description": "快速切換 Threads Outlook 偽裝模式"
+      "description": "快速切換 YouTube Outlook 偽裝模式"
     }
   }
 }

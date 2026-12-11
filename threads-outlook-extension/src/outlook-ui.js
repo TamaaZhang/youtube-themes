@@ -299,7 +299,9 @@
         if (this.bossMode || this.activeRail !== 'mail') return;
         const nearBottom = listScroll.scrollTop + listScroll.clientHeight >= listScroll.scrollHeight - 260;
         const now = Date.now();
-        if (nearBottom && now - this._lastScrollTrigger > 1600) {
+        // Only load more while YouTube is on its home feed: leaving a watch
+        // page just to fetch more mail would stop the video.
+        if (nearBottom && now - this._lastScrollTrigger > 1600 && window.TO_PARSER?.isOnHomeFeed()) {
           this._lastScrollTrigger = now;
           this.requestMoreFeedPosts();
         }
@@ -503,6 +505,8 @@
         a.repostCount !== b.repostCount ||
         a.isLiked !== b.isLiked ||
         a.bodyText !== b.bodyText ||
+        a.subjectBase !== b.subjectBase ||
+        a.metaLine !== b.metaLine ||
         a.images.length !== b.images.length ||
         a.videos.length !== b.videos.length ||
         (a.linkCards?.length || 0) !== (b.linkCards?.length || 0)
@@ -511,6 +515,7 @@
 
     toggleBossMode(forceValue) {
       this.bossMode = typeof forceValue === 'boolean' ? forceValue : !this.bossMode;
+      if (this.bossMode) window.TO_YT_PLAYER?.pause();
       this.dropdown = null;
       this.renderAll();
       this.showToast(this.bossMode ? '已切換至工作郵件檢視 (按 Esc 返回)' : '已返回郵件同步檢視');
@@ -728,10 +733,12 @@
         return;
       }
 
-      if (this.navigatedDetailFromFeed && window.TO_PARSER?.getPostDetailIdFromUrl() && postId !== this.selectedPostId) {
-        this.navigatedDetailFromFeed = false;
-        this.loadingRepliesId = null;
-        window.TO_PARSER.navigateBackToFeed();
+      // Opening a mail opens its video in the hidden YouTube page, so the
+      // signature player has something to show.
+      const post = this.feedPosts.get(postId);
+      if (post?.videoId && window.TO_PARSER?.getPostDetailIdFromUrl() !== postId) {
+        this.navigatedDetailFromFeed = true;
+        window.TO_PARSER?.navigateToPostDetail(post);
       }
 
       this.activeRail = 'mail';
@@ -779,7 +786,7 @@
           this.openDropdown(el, [
             { label: '重新同步貼文清單', onClick: () => { window.TO_CONTENT?.forceRescrape(); this.showToast('已同步最新郵件'); } },
             { label: '載入更多貼文', onClick: () => this.requestMoreFeedPosts() },
-            { label: '切換至原版 Threads 介面', onClick: () => window.TO_CONTENT?.setEnabled(false) }
+            { label: '切換至原版 YouTube 介面', onClick: () => window.TO_CONTENT?.setEnabled(false) }
           ]);
           break;
         case 'menu-home':
@@ -823,7 +830,7 @@
           }
           if (view === 'apps') {
             this.openDropdown(el, [
-              { label: '切換回原版 Threads', onClick: () => window.TO_CONTENT?.setEnabled(false) },
+              { label: '切換回原版 YouTube', onClick: () => window.TO_CONTENT?.setEnabled(false) },
               { label: '快速鍵說明', onClick: () => { this.helpOpen = true; this.renderModal(); } }
             ]);
             return;
@@ -909,7 +916,7 @@
         case 'new-mail-menu':
           this.openDropdown(el, [
             { label: '開啟偽裝撰寫草稿（工作筆記）', onClick: () => { this.activeRail = 'compose'; this.renderReadingPane(); } },
-            { label: '切換至原版 Threads 發文', onClick: () => { window.TO_CONTENT?.setEnabled(false); setTimeout(() => window.TO_PARSER?.triggerNativeCreate(), 200); } }
+            { label: '切換至原版 YouTube', onClick: () => { window.TO_CONTENT?.setEnabled(false); setTimeout(() => window.TO_PARSER?.triggerNativeCreate(), 200); } }
           ]);
           break;
         case 'quick-steps':
@@ -1005,10 +1012,10 @@
           if (this.bossMode) return;
           const res = window.TO_PARSER?.triggerAction(postId, 'like');
           if (res?.ok) {
-            this.showToast('已同步讚狀態至 Threads');
+            this.showToast('已同步讚狀態至 YouTube');
             setTimeout(() => window.TO_CONTENT?.forceRescrape(), 350);
           } else {
-            this.showToast('請確認已在 Threads 登入後再互動');
+            this.showToast('請確認已在 YouTube 登入後再互動');
           }
           break;
         }
@@ -1017,10 +1024,10 @@
           if (this.bossMode) return;
           const res = window.TO_PARSER?.triggerAction(postId, 'repost');
           if (res?.ok) {
-            this.showToast('已觸發 Threads 轉發');
+            this.showToast('已觸發 YouTube 分享');
             setTimeout(() => window.TO_CONTENT?.forceRescrape(), 400);
           } else {
-            this.showToast('請先開啟原始貼文或登入 Threads');
+            this.showToast('請先開啟原始影片或登入 YouTube');
           }
           break;
         }
@@ -1412,7 +1419,7 @@
           setHtml(scrollEl, `
             <div class="to-empty-list">
               <div>${this.activeFolder === 'trending' ? '尚未同步到趨勢話題' : '尚未同步到追蹤建議'}</div>
-              <div style="margin-top:8px;font-size:12px;color:var(--to-text-muted)">請回到「收件匣」首頁並將視窗放寬，Threads 才會載入右側資訊</div>
+              <div style="margin-top:8px;font-size:12px;color:var(--to-text-muted)">請回到「收件匣」首頁並將視窗放寬，YouTube 才會載入右側資訊</div>
             </div>
           `);
           return;
@@ -1462,7 +1469,7 @@
                     <span class="to-mail-sender">${escapeHtml(name)}</span>
                     <span class="to-mail-time">${cnt} 封</span>
                   </div>
-                  <div class="to-mail-preview">${escapeHtml(name)}@threads.mail</div>
+                  <div class="to-mail-preview">${escapeHtml(name)}@youtube.mail</div>
                 </div>
               </div>
             `).join('')
@@ -1687,7 +1694,7 @@
                     <div class="to-sender-meta">
                       <div class="to-sender-name-row">
                         <span class="to-sender-name">${escapeHtml(name)}</span>
-                        ${isTopic ? '' : `<span class="to-sender-email">&lt;${escapeHtml(item.username)}@threads.mail&gt;</span>`}
+                        ${isTopic ? '' : `<span class="to-sender-email">&lt;${escapeHtml(item.username)}@youtube.mail&gt;</span>`}
                       </div>
                     </div>
                   </div>
@@ -1777,6 +1784,10 @@
       }
 
       const isRevealed = !this.settings.blurMedia || this.revealedMediaIds.has(post.id);
+      if (post.videoId) {
+        this.renderVideoMail(pane, post, subject, recipient, isRevealed);
+        return;
+      }
       const isSummaryOpen = this.summaryOpenIds.has(post.id);
       const isFlagged = this.flaggedIds.has(post.id);
       const replies = this.repliesByPostId.get(post.id) || [];
@@ -1943,6 +1954,84 @@
       if (nextReadingScrollEl && prevReadingScrollTop > 0) {
         nextReadingScrollEl.scrollTop = prevReadingScrollTop;
       }
+    }
+
+    // A YouTube video as a plain-text mail; the video itself sits small in the signature.
+    renderVideoMail(pane, post, subject, recipient, isRevealed) {
+      const isFlagged = this.flaggedIds.has(post.id);
+      const fp = ['yt', post.id, subject, recipient, post.fullTitle, post.metaLine, post.bodyText, post.author,
+        isRevealed, this.settings.hoverPeek, isFlagged].join('§');
+      if (this._lastReadingFp === fp) return;
+      this._lastReadingFp = fp;
+      pane.classList.remove('empty-wallpaper');
+
+      const blurClass = isRevealed ? '' : `blurred ${this.settings.hoverPeek ? 'hover-peek' : ''}`;
+      const sigName = this.settings.recipientName || '目前使用者';
+
+      pane.innerHTML = `
+        <div class="to-reading-card">
+          <div class="to-reading-subject-bar">
+            <div class="to-reading-subject-line">
+              <span class="to-reading-subject">${escapeHtml(subject)}</span>
+            </div>
+          </div>
+          <div class="to-reading-scroll">
+            <div class="to-sender-card">
+              <div class="to-sender-header">
+                <div class="to-sender-left">
+                  <div class="to-avatar-circle" style="background:${post.avatarColor}">${escapeHtml(post.avatarLetter)}</div>
+                  <div class="to-sender-meta">
+                    <div class="to-sender-name-row">
+                      <button class="to-sender-name" data-action="filter-author" data-author="${escapeHtml(post.author)}" title="篩選此寄件者的郵件">${escapeHtml(post.author)}</button>
+                      <span class="to-sender-email">&lt;${escapeHtml(post.email)}&gt;</span>
+                    </div>
+                    <div class="to-recipient-row">
+                      <span>收件者:</span>
+                      <span class="to-online-dot"></span>
+                      <span>${recipient}</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="to-sender-right">
+                  <div class="to-mail-actions-row">
+                    <button class="to-action-pill ${isFlagged ? 'flagged' : ''}" data-action="flag-selected" data-post-id="${escapeHtml(post.id)}" title="標記旗標">
+                      ${isFlagged ? ICONS.flagFilled : ICONS.flag}
+                    </button>
+                    <button class="to-action-pill" data-action="copy-link" data-url="${escapeHtml(post.url)}" title="複製連結">
+                      ${ICONS.external}
+                    </button>
+                    <button class="to-action-pill" data-action="close-reading" title="關閉預覽窗格 (返回桌布)">
+                      ${ICONS.close}
+                    </button>
+                  </div>
+                  <div class="to-sender-date">${escapeHtml(post.fullTimeLabel)}</div>
+                </div>
+              </div>
+
+              <div class="to-email-body">
+                <div class="to-email-text"><strong>${escapeHtml(post.fullTitle || post.subjectBase)}</strong>${post.metaLine ? `\n<span style="color:var(--to-text-muted)">${escapeHtml(post.metaLine)}</span>` : ''}</div>
+                <div class="to-email-text">${post.bodyText ? linkifyText(post.bodyText) : '<span style="color:var(--to-text-muted)">正在載入郵件內容…</span>'}</div>
+
+                <div class="to-email-signature">
+                  <div class="to-sig-sep">--</div>
+                  <div class="to-sig-name">${escapeHtml(sigName)}</div>
+                  <div class="to-sig-sub">${escapeHtml(this.settings.accountEmail || '')}</div>
+                  <div class="to-sig-player" data-video-id="${escapeHtml(post.videoId)}">
+                    <div class="to-media-item to-sig-screen ${blurClass}"
+                         ${isRevealed ? '' : `data-action="toggle-reveal-media" data-post-id="${escapeHtml(post.id)}" title="點擊解除模糊"`}>
+                      <div class="to-sig-placeholder">附件影像無法顯示</div>
+                    </div>
+                    <div class="to-sig-controls"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const slot = pane.querySelector('.to-sig-player');
+      if (slot) window.TO_YT_PLAYER?.attach(slot);
     }
 
     renderMediaHtml(post, isRevealed, revealTargetId) {
