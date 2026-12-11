@@ -1,6 +1,6 @@
 {
   "name": "youtube-themes",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "Chrome / Edge extension that re-skins the YouTube home feed as an Outlook (dark) or Gmail (light) mailbox.",
   "type": "module",
