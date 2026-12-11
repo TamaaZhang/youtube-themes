@@ -26,6 +26,26 @@ html.to-outlook-active body > :not(#to-outlook-root) {
   user-select: none !important;
 }
 
+/* YouTube switches videos with document.startViewTransition() and names the
+   player / metadata / sidebar (view-transition-name). Named snapshots are
+   painted in the top layer without the opacity above, so the real page would
+   flash over the mailbox. Unname them and skip the animation. */
+html.to-outlook-boot body > :not(#to-outlook-root),
+html.to-outlook-boot body > :not(#to-outlook-root) *,
+html.to-outlook-active body > :not(#to-outlook-root),
+html.to-outlook-active body > :not(#to-outlook-root) * {
+  view-transition-name: none !important;
+}
+
+html.to-outlook-boot::view-transition-group(*),
+html.to-outlook-boot::view-transition-old(*),
+html.to-outlook-boot::view-transition-new(*),
+html.to-outlook-active::view-transition-group(*),
+html.to-outlook-active::view-transition-old(*),
+html.to-outlook-active::view-transition-new(*) {
+  animation: none !important;
+}
+
 /* Full-screen cover under #to-outlook-root (also hides Threads' body background). */
 html.to-outlook-boot::before,
 html.to-outlook-active::before {
