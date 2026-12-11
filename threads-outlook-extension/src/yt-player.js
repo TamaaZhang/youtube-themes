@@ -170,9 +170,21 @@
     tick();
   }
 
+  function adjustVolume(step) {
+    if (!state?.orig || currentUrlVideoId() !== state.videoId) return;
+    const { orig } = state;
+    if (orig.muted && step < 0) return;
+
+    const current = orig.muted ? 0 : Math.round(orig.volume * 100);
+    const next = Math.max(0, Math.min(100, current + step));
+    orig.volume = next / 100;
+    if (next > 0) orig.muted = false;
+    tick();
+  }
+
   function pause() {
     window.TO_PARSER?.getMainVideo?.()?.pause();
   }
 
-  window.TO_YT_PLAYER = { attach, detach, pause };
+  window.TO_YT_PLAYER = { attach, detach, pause, adjustVolume };
 })();
